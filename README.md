@@ -9,7 +9,7 @@ Static site. No build step. Mobile first.
 ## Deploy to GitHub Pages
 1. Push this folder to a GitHub repo.
 2. Settings → Pages → Source: `main` branch, `/ (root)`.
-3. The site is at `https://<user>.github.io/<repo>/`.
+3. The site is at `https://graduation.ntploc21.xyz/`.
 4. `og:image` already points to the Pages URL. Change it if the repo name changes.
 
 ## Personal links
