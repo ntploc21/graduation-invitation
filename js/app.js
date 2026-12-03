@@ -5,7 +5,7 @@ const CFG = {
   venueName: "Trường Đại học Khoa học Tự nhiên – Cơ sở 1",
   venueAddress: "227 Nguyễn Văn Cừ, Phường Chợ Quán, TP.HCM",
   // Điểm Lộc đứng: phía trước toà I, giữa toà nhà và đường Nguyễn Văn Cừ (Lộc đã xác nhận trên bản đồ).
-  meet: { lat: 10.7626681, lng: 106.6823802, label: "Lộc ở đây!" },
+  meet: { lat: 10.7626681, lng: 106.682334, label: "Lộc ở đây!" },
   parking: {
     nowzone: { lat: 10.7643404, lng: 106.6824603, name: "Nowzone", addr: "235 Nguyễn Văn Cừ" },
     sphcm:   { lat: 10.761394,  lng: 106.6821834, name: "ĐH Sư phạm TP.HCM", addr: "280 An Dương Vương" }
@@ -197,7 +197,7 @@ function campusSVG(i) {
   ${bld(214, 318, 100, 50, "Giảng đường 1", { fs: 11 })}
   ${bld(214, 378, 100, 24, "Trung tâm Tin học", { fs: 9.5 })}
   ${bld(22, 310, 98, 56, "TOÀ I", { fs: 16, fill: showPin ? "#ffd666" : "#ffe9a3" })}
-  <g class="stairs">${[0, 1, 2, 3].map(k => `<rect x="${55 + k * 2}" y="${367 + k * 4}" width="${30 - k * 4}" height="3.5" rx="1" fill="#14305f"/>`).join("")}</g>
+  <g class="stairs">${[0, 1, 2, 3].map(k => `<rect x="${33 + k * 2}" y="${367 + k * 4}" width="${30 - k * 4}" height="3.5" rx="1" fill="#14305f"/>`).join("")}</g>
   <circle cx="180" cy="236" r="15" fill="#cfe3c4" stroke="#14305f" stroke-width="2"/>
   <line x1="180" y1="250" x2="180" y2="214" stroke="#14305f" stroke-width="2.5"/>
   <path d="M181,214 h18 v11 h-18z" fill="#e0402f" stroke="#14305f" stroke-width="1.5"/>
@@ -214,13 +214,13 @@ function campusSVG(i) {
     <path d="M180,404 L180,300" class="route" fill="none" stroke="#1f5ba8" stroke-width="5" stroke-linecap="round"/>
     <path d="M172,308 L180,294 L188,308" fill="none" stroke="#1f5ba8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
   } else {
-    s += `<path d="M180,408 L180,389 L126,389" class="route" fill="none" stroke="#1f5ba8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="106" cy="389" r="19" class="ring" fill="none" stroke="#1f5ba8" stroke-width="3"/>
-    <clipPath id="av"><circle cx="106" cy="389" r="16"/></clipPath>
-    <circle cx="106" cy="389" r="18" fill="#fff" stroke="#1f5ba8" stroke-width="3"/>
-    <image href="assets/avatar.jpg" x="90" y="373" width="32" height="32" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>
-    <rect x="124" y="364" width="80" height="20" rx="10" fill="#1f5ba8"/>
-    <text x="164" y="378" text-anchor="middle" class="cm-l">📍 Lộc ở đây!</text>`;
+    s += `<path d="M180,408 L180,383 L118,383" class="route" fill="none" stroke="#1f5ba8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="98" cy="383" r="19" class="ring" fill="none" stroke="#1f5ba8" stroke-width="3"/>
+    <clipPath id="av"><circle cx="98" cy="383" r="16"/></clipPath>
+    <circle cx="98" cy="383" r="18" fill="#fff" stroke="#1f5ba8" stroke-width="3"/>
+    <image href="assets/avatar.jpg" x="82" y="367" width="32" height="32" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>
+    <rect x="124" y="354" width="80" height="20" rx="10" fill="#1f5ba8"/>
+    <text x="164" y="368" text-anchor="middle" class="cm-l">📍 Lộc ở đây!</text>`;
   }
   return s + `</svg>`;
 }
