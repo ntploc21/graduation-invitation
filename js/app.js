@@ -4,8 +4,8 @@ const CFG = {
   endISO: "2026-12-06T12:00:00+07:00",
   venueName: "Trường Đại học Khoa học Tự nhiên – Cơ sở 1",
   venueAddress: "227 Nguyễn Văn Cừ, Phường Chợ Quán, TP.HCM",
-  // Toạ độ chung của trường (điểm đích của bản đồ ngoài trường). Điểm đứng cụ thể nằm ở sơ đồ trong trường.
-  meet: { lat: 10.7626203, lng: 106.6820152, label: "Trường KHTN" },
+  // Điểm Lộc đứng: phía trước toà I, giữa toà nhà và đường Nguyễn Văn Cừ (Lộc đã xác nhận trên bản đồ).
+  meet: { lat: 10.7626681, lng: 106.6823802, label: "Lộc ở đây!" },
   parking: {
     nowzone: { lat: 10.7643404, lng: 106.6824603, name: "Nowzone", addr: "235 Nguyễn Văn Cừ" },
     sphcm:   { lat: 10.761394,  lng: 106.6821834, name: "ĐH Sư phạm TP.HCM", addr: "280 An Dương Vương" }
@@ -99,10 +99,11 @@ function haversine(a, b) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 function pinIcon(html, cls = "", label = "") {
+  const z = cls.includes("loc") ? 50 : 34;
   return L.divIcon({
     className: "",
     html: `<div class="pin ${cls}">${html}${label ? `<span class="pin-label">${label}</span>` : ""}</div>`,
-    iconSize: [34, 34], iconAnchor: [17, 17]
+    iconSize: [z, z], iconAnchor: [z / 2, z / 2]
   });
 }
 // Tuyến đi bộ thật từ máy chủ định tuyến công cộng; lỗi thì vẽ đường thẳng.
@@ -128,7 +129,7 @@ function steps() {
   return [
     { t: "Tới khu Nguyễn Văn Cừ", x: `Trường ở ${CFG.venueAddress}. Mình gửi xe gần đó rồi đi bộ vào.`, m: "" },
     { t: `Gửi xe ở ${p.name}`, x: `${p.name}, ${p.addr}. Nhớ giữ kỹ vé xe nhé.`, m: "" },
-    { t: "Đi bộ tới trường", x: "Đi bộ tới Trường ĐH KHTN, 227 Nguyễn Văn Cừ.", m: `Khoảng ${km(dist)} (đường chim bay)` },
+    { t: "Đi bộ tới trường", x: "Đi bộ tới Trường ĐH KHTN, 227 Nguyễn Văn Cừ. Lộc đứng ở phía trước toà I, sát đường Nguyễn Văn Cừ.", m: `Khoảng ${km(dist)} (đường chim bay)` },
     { t: "Vào cổng chính", x: "Vào cổng chính trên đường Nguyễn Văn Cừ, đi thẳng là thấy cột cờ giữa sân trường.", m: "Bản đồ chuyển sang sơ đồ trong trường" },
     { t: "Gặp Lộc ở toà I", x: "Lộc đứng gần chân cầu thang toà I. Chưa thấy thì nhắn Messenger hoặc gọi Lộc nhé!", m: "10:30 – 12:00 · Chủ Nhật 06.12" }
   ];
@@ -154,7 +155,7 @@ async function renderMap() {
   const P = [p.lat, p.lng], M = [CFG.meet.lat, CFG.meet.lng];
 
   add(L.marker(P, { icon: pinIcon("🛵", "", p.name) }));
-  if (i >= 2) add(L.marker(M, { icon: pinIcon("🎓", "", CFG.meet.label) }));
+  if (i >= 2) add(L.marker(M, { icon: pinIcon("", "loc", CFG.meet.label) }));
 
   if (i >= 2) {
     const r = await walkRoute(p, CFG.meet);
@@ -239,7 +240,7 @@ function updateStepText() {
 function updateLinks() {
   const p = CFG.parking[state.park];
   $("#dirBtn").href = "https://www.google.com/maps/dir/?api=1&travelmode=walking" +
-    `&origin=${p.lat},${p.lng}&destination=${encodeURIComponent(CFG.venueName + ", " + CFG.venueAddress)}`;
+    `&origin=${p.lat},${p.lng}&destination=${CFG.meet.lat},${CFG.meet.lng}`;
   $("#gmapBtn").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(CFG.venueName + " " + CFG.venueAddress);
 }
 
