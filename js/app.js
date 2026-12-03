@@ -255,16 +255,12 @@ function initMap() {
   updateLinks();
   updateStepText();
   if (typeof L === "undefined") { $("#mapFallback").hidden = false; return; }
-  map = L.map("leaflet", { zoomControl: false, attributionControl: true, scrollWheelZoom: false, tap: true })
+  map = L.map("leaflet", { zoomControl: false, attributionControl: true, scrollWheelZoom: false, dragging: true, touchZoom: true, tap: true })
     .setView([CFG.meet.lat, CFG.meet.lng], 17);
   L.control.zoom({ position: "bottomright" }).addTo(map);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
   }).addTo(map);
-  // Cuộn trang bằng một ngón, kéo bản đồ bằng hai ngón (tránh bị kẹt khi cuộn)
-  map.dragging.disable(); if (L.Browser.mobile) map.touchZoom.enable();
-  const el = map.getContainer();
-  el.addEventListener("touchstart", e => { if (e.touches.length > 1) map.dragging.enable(); else map.dragging.disable(); }, { passive: true });
   renderMap();
 }
 
