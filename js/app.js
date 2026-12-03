@@ -8,7 +8,15 @@ const CFG = {
   meet: { lat: 10.7626681, lng: 106.68246, label: "Lộc ở đây!" },
   parking: {
     nowzone: { lat: 10.7643404, lng: 106.6824603, name: "Nowzone", addr: "235 Nguyễn Văn Cừ" },
-    sphcm:   { lat: 10.761394,  lng: 106.6821834, name: "ĐH Sư phạm TP.HCM", addr: "280 An Dương Vương" }
+    sphcm:   { lat: 10.761394,  lng: 106.6821834, name: "ĐH Sư phạm TP.HCM", addr: "280 An Dương Vương",
+    // Lối đi thông giữa ĐH Sư phạm và KHTN (Lộc vẽ tay). Bản đồ định tuyến không biết lối này nên vẽ cố định.
+    via: [
+      [10.7614940, 106.6820561], [10.7616152, 106.6819783], [10.7616837, 106.6819569],
+      [10.7618813, 106.6819113], [10.7620473, 106.6818335], [10.7621527, 106.6817745],
+      [10.7622291, 106.6817262], [10.7623424, 106.6818791], [10.7624215, 106.6821098],
+      [10.7624715, 106.6821393], [10.7626823, 106.6821178], [10.7627350, 106.6821715],
+      [10.7627746, 106.6822466], [10.7627350, 106.6824075]
+    ] }
   }
 };
 
@@ -107,7 +115,16 @@ function pinIcon(html, cls = "", label = "") {
   });
 }
 // Tuyến đi bộ thật từ máy chủ định tuyến công cộng; lỗi thì vẽ đường thẳng.
+function polyLen(pts) {
+  let d = 0;
+  for (let i = 1; i < pts.length; i++) d += haversine({ lat: pts[i - 1][0], lng: pts[i - 1][1] }, { lat: pts[i][0], lng: pts[i][1] });
+  return d;
+}
 async function walkRoute(a, b) {
+  if (a.via) {
+    const pts = [[a.lat, a.lng], ...a.via, [b.lat, b.lng]];
+    return { pts, dist: polyLen(pts), exact: true };
+  }
   const key = `${a.lat},${a.lng}`;
   if (state.routeCache[key]) return state.routeCache[key];
   const fallback = { pts: [[a.lat, a.lng], [b.lat, b.lng]], dist: haversine(a, b), exact: false };
@@ -126,11 +143,16 @@ async function walkRoute(a, b) {
 function steps() {
   const p = CFG.parking[state.park];
   const dist = haversine(p, CFG.meet);
+  const sp = !!p.via;
   return [
     { t: "Tới khu Nguyễn Văn Cừ", x: `Trường ở ${CFG.venueAddress}. Mình gửi xe gần đó rồi đi bộ vào.`, m: "" },
     { t: `Gửi xe ở ${p.name}`, x: `${p.name}, ${p.addr}. Nhớ giữ kỹ vé xe nhé.`, m: "" },
-    { t: "Đi bộ tới trường", x: "Đi bộ tới Trường ĐH KHTN, 227 Nguyễn Văn Cừ. Lộc đứng ở phía trước toà I, sát đường Nguyễn Văn Cừ.", m: `Khoảng ${km(dist)} (đường chim bay)` },
-    { t: "Vào cổng chính", x: "Vào cổng chính trên đường Nguyễn Văn Cừ, đi thẳng là thấy cột cờ giữa sân trường.", m: "Bản đồ chuyển sang sơ đồ trong trường" },
+    sp
+      ? { t: "Đi qua lối thông giữa hai trường", x: "Từ ĐH Sư phạm, đi theo lối đi nhỏ thông sang Trường ĐH KHTN. Lộc đứng ở phía trước toà I, sát đường Nguyễn Văn Cừ.", m: `Khoảng ${km(polyLen([[p.lat, p.lng], ...p.via, [CFG.meet.lat, CFG.meet.lng]]))} đi bộ` }
+      : { t: "Đi bộ tới trường", x: "Đi bộ tới Trường ĐH KHTN, 227 Nguyễn Văn Cừ. Lộc đứng ở phía trước toà I, sát đường Nguyễn Văn Cừ.", m: `Khoảng ${km(dist)} (đường chim bay)` },
+    sp
+      ? { t: "Vào trường qua lối thông", x: "Qua lối thông, đi vào giữa Block C và Block B, xuống phía dưới.", m: "Bản đồ chuyển sang sơ đồ trong trường" }
+      : { t: "Vào cổng chính", x: "Vào cổng chính trên đường Nguyễn Văn Cừ, đi thẳng là thấy cột cờ giữa sân trường.", m: "Bản đồ chuyển sang sơ đồ trong trường" },
     { t: "Gặp Lộc ở toà I", x: "Lộc đứng giữa toà I và đường Nguyễn Văn Cừ, gần chân cầu thang. Chưa thấy thì nhắn Messenger hoặc gọi Lộc nhé!", m: "10:30 – 12:00 · Chủ Nhật 06.12" }
   ];
 }
@@ -148,7 +170,7 @@ async function renderMap() {
   if (!map) return;
   const i = state.step;
   const token = state.token = (state.token || 0) + 1;
-  if (i >= 3) { showView("campus"); $("#campus").innerHTML = campusSVG(i); return; }
+  if (i >= 3) { showView("campus"); $("#campus").innerHTML = campusSVG(i, !!CFG.parking[state.park].via); return; }
   showView("osm");
   const p = CFG.parking[state.park];
   clearLayers();
@@ -182,7 +204,7 @@ function bld(x, y, w, h, label, o = {}) {
     : `<text x="${cx}" y="${cy}" text-anchor="middle" dy=".35em" class="cm-t" font-size="${fs}">${label}</text>`;
   return g;
 }
-function campusSVG(i) {
+function campusSVG(i, fromWest) {
   const showPin = i >= 4;
   let s = `<svg viewBox="0 0 360 440" role="img" aria-label="Sơ đồ trong sân trường: cổng chính, cột cờ, toà I">
   <rect width="360" height="440" fill="#eef3e4"/>
@@ -209,12 +231,21 @@ function campusSVG(i) {
   <text x="180" y="438" text-anchor="middle" class="cm-g">CỔNG CHÍNH</text>
   <text x="300" y="438" text-anchor="middle" class="cm-st">Đường Nguyễn Văn Cừ</text>
   <g transform="translate(338 86)"><circle r="11" fill="#fff" stroke="#14305f" stroke-width="1.5"/><path d="M0,-8 L4,4 L0,1 L-4,4z" fill="#e0402f"/></g>`;
-  if (i === 3) {
+  if (fromWest) {
+    // Đi từ ĐH Sư phạm: vào từ phía tây, qua giữa Block C và B, ra đường ngang, sang lối giữa rồi xuống toà I
+    s += `<text x="6" y="75" class="cm-s">Lối từ ĐH Sư phạm</text>`;
+    s += i === 3
+      ? `<circle cx="6" cy="80" r="9" class="ring" fill="none" stroke="#1f5ba8" stroke-width="3"/>
+         <path d="M6,80 L90,80 L90,279" class="route" fill="none" stroke="#1f5ba8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+         <path d="M82,271 L90,285 L98,271" fill="none" stroke="#1f5ba8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`
+      : `<path d="M6,80 L90,80 L90,279 L158,279 L158,383 L122,383" class="route" fill="none" stroke="#1f5ba8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  } else if (i === 3) {
     s += `<circle cx="180" cy="410" r="12" class="ring" fill="none" stroke="#1f5ba8" stroke-width="3"/>
     <path d="M180,404 L180,300" class="route" fill="none" stroke="#1f5ba8" stroke-width="5" stroke-linecap="round"/>
     <path d="M172,308 L180,294 L188,308" fill="none" stroke="#1f5ba8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
-  } else {
-    s += `<path d="M180,408 L180,383 L118,383" class="route" fill="none" stroke="#1f5ba8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  }
+  if (i >= 4) {
+    s += `${fromWest ? "" : `<path d="M180,408 L180,383 L118,383" class="route" fill="none" stroke="#1f5ba8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`}
     <circle cx="98" cy="383" r="19" class="ring" fill="none" stroke="#1f5ba8" stroke-width="3"/>
     <clipPath id="av"><circle cx="98" cy="383" r="16"/></clipPath>
     <circle cx="98" cy="383" r="18" fill="#fff" stroke="#1f5ba8" stroke-width="3"/>
