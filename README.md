@@ -10,7 +10,7 @@ Static site. No build step. Mobile first.
 1. Push this folder to a GitHub repo.
 2. Settings → Pages → Source: `main` branch, `/ (root)`.
 3. The site is at `https://<user>.github.io/<repo>/`.
-4. Set `og:image` in `index.html` to the full URL of `assets/invitation.jpg` (needed for link previews).
+4. `og:image` already points to the Pages URL. Change it if the repo name changes.
 
 ## Personal links
 Use the guest name only: `.../#anh-minh` or `.../#Chị-Lan`.
