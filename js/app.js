@@ -131,7 +131,7 @@ function steps() {
     { t: `Gửi xe ở ${p.name}`, x: `${p.name}, ${p.addr}. Nhớ giữ kỹ vé xe nhé.`, m: "" },
     { t: "Đi bộ tới trường", x: "Đi bộ tới Trường ĐH KHTN, 227 Nguyễn Văn Cừ. Lộc đứng ở phía trước toà I, sát đường Nguyễn Văn Cừ.", m: `Khoảng ${km(dist)} (đường chim bay)` },
     { t: "Vào cổng chính", x: "Vào cổng chính trên đường Nguyễn Văn Cừ, đi thẳng là thấy cột cờ giữa sân trường.", m: "Bản đồ chuyển sang sơ đồ trong trường" },
-    { t: "Gặp Lộc ở toà I", x: "Lộc đứng gần chân cầu thang toà I. Chưa thấy thì nhắn Messenger hoặc gọi Lộc nhé!", m: "10:30 – 12:00 · Chủ Nhật 06.12" }
+    { t: "Gặp Lộc ở toà I", x: "Lộc đứng giữa toà I và đường Nguyễn Văn Cừ, gần chân cầu thang. Chưa thấy thì nhắn Messenger hoặc gọi Lộc nhé!", m: "10:30 – 12:00 · Chủ Nhật 06.12" }
   ];
 }
 
@@ -184,43 +184,43 @@ function bld(x, y, w, h, label, o = {}) {
 }
 function campusSVG(i) {
   const showPin = i >= 4;
-  let s = `<svg viewBox="0 0 360 420" role="img" aria-label="Sơ đồ trong sân trường: cổng chính, cột cờ, toà I">
-  <rect width="360" height="420" fill="#eef3e4"/>
-  <rect x="162" y="70" width="36" height="322" rx="6" fill="#dfe4ee"/>
+  let s = `<svg viewBox="0 0 360 440" role="img" aria-label="Sơ đồ trong sân trường: cổng chính, cột cờ, toà I">
+  <rect width="360" height="440" fill="#eef3e4"/>
+  <rect x="162" y="70" width="36" height="342" rx="6" fill="#dfe4ee"/>
   <rect x="14" y="268" width="332" height="22" fill="#dfe4ee"/>
-  <line x1="180" y1="76" x2="180" y2="388" stroke="#fff" stroke-width="2" stroke-dasharray="8 8"/>
+  <line x1="180" y1="76" x2="180" y2="408" stroke="#fff" stroke-width="2" stroke-dasharray="8 8"/>
   ${bld(24, 24, 312, 40, "Block F", { fs: 14 })}
   ${bld(30, 98, 50, 150, "Block C", { rot: true, fs: 12 })}
   ${bld(96, 98, 50, 150, "Block B", { rot: true, fs: 12 })}
   ${bld(214, 98, 50, 150, "Block A", { rot: true, fs: 12 })}
   ${bld(284, 98, 50, 150, "Block E", { rot: true, fs: 12 })}
-  ${bld(214, 306, 100, 50, "Giảng đường 1", { fs: 11 })}
-  ${bld(214, 362, 100, 24, "Trung tâm Tin học", { fs: 9.5 })}
-  ${bld(22, 318, 98, 64, "TOÀ I", { fs: 16, fill: showPin ? "#ffd666" : "#ffe9a3" })}
-  <g class="stairs">${[0, 1, 2, 3, 4].map(k => `<rect x="120" y="${338 + k * 5}" width="${6 + k * 2}" height="4" rx="1" fill="#14305f"/>`).join("")}</g>
+  ${bld(214, 318, 100, 50, "Giảng đường 1", { fs: 11 })}
+  ${bld(214, 378, 100, 24, "Trung tâm Tin học", { fs: 9.5 })}
+  ${bld(22, 310, 98, 56, "TOÀ I", { fs: 16, fill: showPin ? "#ffd666" : "#ffe9a3" })}
+  <g class="stairs">${[0, 1, 2, 3].map(k => `<rect x="${55 + k * 2}" y="${367 + k * 4}" width="${30 - k * 4}" height="3.5" rx="1" fill="#14305f"/>`).join("")}</g>
   <circle cx="180" cy="236" r="15" fill="#cfe3c4" stroke="#14305f" stroke-width="2"/>
   <line x1="180" y1="250" x2="180" y2="214" stroke="#14305f" stroke-width="2.5"/>
   <path d="M181,214 h18 v11 h-18z" fill="#e0402f" stroke="#14305f" stroke-width="1.5"/>
   <text x="180" y="266" text-anchor="middle" class="cm-s">Cột cờ</text>
-  <rect x="0" y="392" width="360" height="28" fill="#3a4a63"/>
-  <line x1="0" y1="406" x2="360" y2="406" stroke="#fff" stroke-opacity=".5" stroke-dasharray="14 10"/>
-  <rect x="158" y="382" width="7" height="14" rx="2" fill="#ffd666" stroke="#14305f" stroke-width="1.5"/>
-  <rect x="195" y="382" width="7" height="14" rx="2" fill="#ffd666" stroke="#14305f" stroke-width="1.5"/>
-  <text x="180" y="418" text-anchor="middle" class="cm-g">CỔNG CHÍNH</text>
-  <text x="300" y="418" text-anchor="middle" class="cm-st">Đường Nguyễn Văn Cừ</text>
+  <rect x="0" y="412" width="360" height="28" fill="#3a4a63"/>
+  <line x1="0" y1="426" x2="360" y2="426" stroke="#fff" stroke-opacity=".5" stroke-dasharray="14 10"/>
+  <rect x="158" y="402" width="7" height="14" rx="2" fill="#ffd666" stroke="#14305f" stroke-width="1.5"/>
+  <rect x="195" y="402" width="7" height="14" rx="2" fill="#ffd666" stroke="#14305f" stroke-width="1.5"/>
+  <text x="180" y="438" text-anchor="middle" class="cm-g">CỔNG CHÍNH</text>
+  <text x="300" y="438" text-anchor="middle" class="cm-st">Đường Nguyễn Văn Cừ</text>
   <g transform="translate(338 86)"><circle r="11" fill="#fff" stroke="#14305f" stroke-width="1.5"/><path d="M0,-8 L4,4 L0,1 L-4,4z" fill="#e0402f"/></g>`;
   if (i === 3) {
-    s += `<circle cx="180" cy="390" r="12" class="ring" fill="none" stroke="#1f5ba8" stroke-width="3"/>
-    <path d="M180,386 L180,284" class="route" fill="none" stroke="#1f5ba8" stroke-width="5" stroke-linecap="round"/>
-    <path d="M172,292 L180,278 L188,292" fill="none" stroke="#1f5ba8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    s += `<circle cx="180" cy="410" r="12" class="ring" fill="none" stroke="#1f5ba8" stroke-width="3"/>
+    <path d="M180,404 L180,300" class="route" fill="none" stroke="#1f5ba8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M172,308 L180,294 L188,308" fill="none" stroke="#1f5ba8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
   } else {
-    s += `<path d="M180,388 L180,349 L158,349" class="route" fill="none" stroke="#1f5ba8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="150" cy="349" r="17" class="ring" fill="none" stroke="#1f5ba8" stroke-width="3"/>
-    <clipPath id="av"><circle cx="150" cy="349" r="15"/></clipPath>
-    <circle cx="150" cy="349" r="17" fill="#fff" stroke="#1f5ba8" stroke-width="3"/>
-    <image href="assets/avatar.jpg" x="135" y="334" width="30" height="30" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>
-    <rect x="96" y="290" width="88" height="21" rx="10.5" fill="#1f5ba8"/>
-    <text x="140" y="304" text-anchor="middle" class="cm-l">📍 Lộc ở đây!</text>`;
+    s += `<path d="M180,408 L180,389 L126,389" class="route" fill="none" stroke="#1f5ba8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="106" cy="389" r="19" class="ring" fill="none" stroke="#1f5ba8" stroke-width="3"/>
+    <clipPath id="av"><circle cx="106" cy="389" r="16"/></clipPath>
+    <circle cx="106" cy="389" r="18" fill="#fff" stroke="#1f5ba8" stroke-width="3"/>
+    <image href="assets/avatar.jpg" x="90" y="373" width="32" height="32" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>
+    <rect x="124" y="364" width="80" height="20" rx="10" fill="#1f5ba8"/>
+    <text x="164" y="378" text-anchor="middle" class="cm-l">📍 Lộc ở đây!</text>`;
   }
   return s + `</svg>`;
 }
