@@ -5,7 +5,7 @@ const CFG = {
   venueName: "Trường Đại học Khoa học Tự nhiên – Cơ sở 1",
   venueAddress: "227 Nguyễn Văn Cừ, Phường Chợ Quán, TP.HCM",
   // Điểm Lộc đứng: phía trước toà I, giữa toà nhà và đường Nguyễn Văn Cừ (Lộc đã xác nhận trên bản đồ).
-  meet: { lat: 10.7626681, lng: 106.682334, label: "Lộc ở đây!" },
+  meet: { lat: 10.7626681, lng: 106.68246, label: "Lộc ở đây!" },
   parking: {
     nowzone: { lat: 10.7643404, lng: 106.6824603, name: "Nowzone", addr: "235 Nguyễn Văn Cừ" },
     sphcm:   { lat: 10.761394,  lng: 106.6821834, name: "ĐH Sư phạm TP.HCM", addr: "280 An Dương Vương" }
