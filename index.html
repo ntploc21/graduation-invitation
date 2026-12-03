@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff8e7">
+<title>Thiệp mời tốt nghiệp – Phước Lộc</title>
+<meta name="description" content="Thân mời bạn đến chung vui cùng Phước Lộc trong ngày tốt nghiệp. Chủ Nhật 06.12.2026, Trường ĐH Khoa học Tự nhiên – ĐHQG TP.HCM.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Graduation Invitation – Phước Lộc">
+<meta property="og:description" content="Chủ Nhật 06.12.2026 · 10:30–12:00 · Trường ĐH KHTN, 227 Nguyễn Văn Cừ">
+<!-- TODO sau khi deploy: đổi thành URL tuyệt đối, vd https://<user>.github.io/graduation-invitation/assets/invitation.jpg -->
+<meta property="og:image" content="assets/invitation.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="page">
+
+  <!-- HERO -->
+  <header class="hero">
+    <span class="spark s1">✦</span><span class="spark s2">✦</span><span class="spark s3">✦</span>
+    <div class="ribbon ribbon-sm">HCMUS&nbsp; / &nbsp;CLASS OF 2026</div>
+    <h1 class="title">
+      <span class="t1">Graduation</span>
+      <span class="ribbon ribbon-lg"><span class="t2">Invitation!</span></span>
+    </h1>
+    <p class="greet">Thân mời <b id="guestName">bạn</b></p>
+    <p class="lead">Đến chung vui cùng mình trong ngày tốt nghiệp nhé!</p>
+    <div class="countdown" id="countdown" aria-live="polite"></div>
+  </header>
+
+  <!-- CARD -->
+  <section class="block reveal" id="card">
+    <div class="photo-card">
+      <img src="assets/invitation.jpg" width="1600" height="1067" alt="Thiệp mời tốt nghiệp của Phước Lộc: 06.12, Chủ Nhật 2026, 10:30–12:00, Trường ĐH KHTN">
+    </div>
+    <div class="row-btns">
+      <a class="btn btn-ghost" href="assets/invitation.jpg" download="Thiep-moi-Phuoc-Loc.jpg">⬇ Lưu thiệp</a>
+      <button class="btn btn-ghost" id="shareBtn" type="button">↗ Chia sẻ</button>
+    </div>
+  </section>
+
+  <!-- TICKET -->
+  <section class="block reveal">
+    <div class="ticket">
+      <div class="tk-left">
+        <small>GIỜ NÊN TỚI</small>
+        <strong>10:30 – 12:00</strong>
+        <span>Chủ Nhật · 06.12.2026</span>
+      </div>
+      <div class="tk-right">
+        <small>ĐIỂM HẸN</small>
+        <strong>Trường ĐH KHTN</strong>
+        <span>227 Nguyễn Văn Cừ, P. Chợ Quán, TP.HCM</span>
+      </div>
+    </div>
+    <div class="row-btns">
+      <button class="btn btn-blue" id="calBtn" type="button">📅 Thêm vào lịch</button>
+      <a class="btn btn-ghost" href="#map">📍 Xem đường đi</a>
+    </div>
+  </section>
+
+  <!-- INFO -->
+  <section class="block reveal">
+    <h2 class="h2">Thông tin nhanh</h2>
+    <div class="tiles">
+      <div class="tile"><i>🎓</i><b>Ngành học</b><span>Computer Science</span></div>
+      <div class="tile"><i>🏫</i><b>Trường</b><span>ĐH Khoa học Tự nhiên – ĐHQG TP.HCM</span></div>
+      <div class="tile"><i>🎉</i><b>Lễ</b><span>Graduation Ceremony</span></div>
+      <div class="tile"><i>⏰</i><b>Nên tới</b><span>10:30 – 12:00, Chủ Nhật 06.12</span></div>
+      <div class="tile"><i>👕</i><b>Dress code</b><span>Thoải mái, không có dress code</span></div>
+      <div class="tile"><i>🎁</i><b>Quà tặng</b><span>Không cần quà đâu, bạn đến là vui rồi!</span></div>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section class="block reveal" id="map">
+    <h2 class="h2">Đường đi tìm Lộc</h2>
+    <p class="sub">Chọn nơi gửi xe, rồi bấm <b>Tiếp</b> để đi từng bước.</p>
+
+    <div class="seg" role="tablist" aria-label="Chỗ gửi xe">
+      <button class="seg-btn on" role="tab" aria-selected="true" data-park="nowzone" type="button">🛵 Gửi ở Nowzone</button>
+      <button class="seg-btn" role="tab" aria-selected="false" data-park="sphcm" type="button">🛵 Gửi ở ĐH Sư phạm</button>
+    </div>
+
+    <div class="mapwrap">
+      <div id="leaflet" aria-label="Bản đồ đường đi"></div>
+      <div class="map-fallback" id="mapFallback" hidden>Không tải được bản đồ. Bấm “Mở Google Maps” bên dưới nhé.</div>
+    </div>
+
+    <div class="stepper">
+      <div class="dots" id="dots"></div>
+      <div class="step-card">
+        <div class="step-no" id="stepNo">1</div>
+        <div>
+          <h3 id="stepTitle"></h3>
+          <p id="stepText"></p>
+          <p class="meta" id="stepMeta"></p>
+        </div>
+      </div>
+      <div class="row-btns">
+        <button class="btn btn-ghost" id="prevBtn" type="button">← Lùi</button>
+        <button class="btn btn-blue" id="nextBtn" type="button">Tiếp →</button>
+      </div>
+    </div>
+
+    <div class="row-btns">
+      <a class="btn btn-yellow" id="dirBtn" target="_blank" rel="noopener" href="#">🧭 Chỉ đường từ chỗ gửi xe</a>
+      <a class="btn btn-ghost" id="gmapBtn" target="_blank" rel="noopener" href="#">Mở Google Maps</a>
+    </div>
+    <p class="note">Tuyến đi bộ trên bản đồ là gần đúng. Đang chờ Lộc chốt điểm đứng cụ thể trong sân trường.</p>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="block reveal" id="contact">
+    <h2 class="h2">Không tìm thấy Lộc?</h2>
+    <div class="contact">
+      <img src="assets/avatar.jpg" width="72" height="72" alt="Phước Lộc" class="avatar">
+      <div>
+        <b>Nguyễn Thanh Phước Lộc</b>
+        <a href="https://m.me/ntploc.21" target="_blank" rel="noopener">💬 Messenger: Nguyễn Thanh Phước Lộc</a>
+        <a href="https://www.facebook.com/ntploc.21/" target="_blank" rel="noopener">📘 Facebook: ntploc.21</a>
+        <a href="tel:0708490658">📞 0708 490 658</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">Made with ❤ by Phước Lộc · HCMUS · Class of 2026</footer>
+</main>
+
+<nav class="dock" aria-label="Thao tác nhanh">
+  <a href="#map" class="btn btn-blue">📍 Đường đi</a>
+  <a href="tel:0708490658" class="btn btn-yellow">📞 Gọi Lộc</a>
+</nav>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
