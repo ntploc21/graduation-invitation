@@ -151,7 +151,7 @@ function steps() {
       ? { t: "Đi qua lối thông giữa hai trường", x: "Từ ĐH Sư phạm, đi theo lối đi nhỏ thông sang Trường ĐH KHTN. Lộc đứng ở phía trước toà I, sát đường Nguyễn Văn Cừ.", m: `Khoảng ${km(polyLen([[p.lat, p.lng], ...p.via, [CFG.meet.lat, CFG.meet.lng]]))} đi bộ` }
       : { t: "Đi bộ tới trường", x: "Đi bộ tới Trường ĐH KHTN, 227 Nguyễn Văn Cừ. Lộc đứng ở phía trước toà I, sát đường Nguyễn Văn Cừ.", m: `Khoảng ${km(dist)} (đường chim bay)` },
     sp
-      ? { t: "Vào trường qua lối thông", x: "Qua lối thông, đi vào giữa Block C và Block B, xuống phía dưới.", m: "Bản đồ chuyển sang sơ đồ trong trường" }
+      ? { t: "Vào trường qua lối thông", x: "Qua lối thông, đi vào giữa Toà C và Toà B, xuống phía dưới.", m: "Bản đồ chuyển sang sơ đồ trong trường" }
       : { t: "Vào cổng chính", x: "Vào cổng chính trên đường Nguyễn Văn Cừ, đi thẳng là thấy cột cờ giữa sân trường.", m: "Bản đồ chuyển sang sơ đồ trong trường" },
     { t: "Gặp Lộc ở toà I", x: "Lộc đứng giữa toà I và đường Nguyễn Văn Cừ, gần chân cầu thang. Chưa thấy thì nhắn Messenger hoặc gọi Lộc nhé!", m: "10:30 – 12:00 · Chủ Nhật 06.12" }
   ];
@@ -211,11 +211,11 @@ function campusSVG(i, fromWest) {
   <rect x="162" y="70" width="36" height="342" rx="6" fill="#dfe4ee"/>
   <rect x="14" y="268" width="332" height="22" fill="#dfe4ee"/>
   <line x1="180" y1="76" x2="180" y2="408" stroke="#fff" stroke-width="2" stroke-dasharray="8 8"/>
-  ${bld(24, 24, 312, 40, "Block F", { fs: 14 })}
-  ${bld(30, 98, 50, 150, "Block C", { rot: true, fs: 12 })}
-  ${bld(96, 98, 50, 150, "Block B", { rot: true, fs: 12 })}
-  ${bld(214, 98, 50, 150, "Block A", { rot: true, fs: 12 })}
-  ${bld(284, 98, 50, 150, "Block E", { rot: true, fs: 12 })}
+  ${bld(24, 24, 312, 40, "Toà F", { fs: 14 })}
+  ${bld(30, 98, 50, 150, "Toà C", { rot: true, fs: 12 })}
+  ${bld(96, 98, 50, 150, "Toà B", { rot: true, fs: 12 })}
+  ${bld(214, 98, 50, 150, "Toà A", { rot: true, fs: 12 })}
+  ${bld(284, 98, 50, 150, "Toà E", { rot: true, fs: 12 })}
   ${bld(214, 318, 100, 50, "Giảng đường 1", { fs: 11 })}
   ${bld(214, 378, 100, 24, "Trung tâm Tin học", { fs: 9.5 })}
   ${bld(22, 310, 98, 56, "TOÀ I", { fs: 16, fill: showPin ? "#ffd666" : "#ffe9a3" })}
@@ -232,7 +232,7 @@ function campusSVG(i, fromWest) {
   <text x="300" y="438" text-anchor="middle" class="cm-st">Đường Nguyễn Văn Cừ</text>
   <g transform="translate(338 86)"><circle r="11" fill="#fff" stroke="#14305f" stroke-width="1.5"/><path d="M0,-8 L4,4 L0,1 L-4,4z" fill="#e0402f"/></g>`;
   if (fromWest) {
-    // Đi từ ĐH Sư phạm: vào từ phía tây, qua giữa Block C và B, ra đường ngang, sang lối giữa rồi xuống toà I
+    // Đi từ ĐH Sư phạm: vào từ phía tây, qua giữa Toà C và B, ra đường ngang, sang lối giữa rồi xuống toà I
     s += `<text x="6" y="75" class="cm-s">Lối từ ĐH Sư phạm</text>`;
     s += i === 3
       ? `<circle cx="6" cy="80" r="9" class="ring" fill="none" stroke="#1f5ba8" stroke-width="3"/>
