@@ -249,7 +249,7 @@ function campusSVG(i, fromWest) {
     <circle cx="98" cy="383" r="19" class="ring" fill="none" stroke="#1f5ba8" stroke-width="3"/>
     <clipPath id="av"><circle cx="98" cy="383" r="16"/></clipPath>
     <circle cx="98" cy="383" r="18" fill="#fff" stroke="#1f5ba8" stroke-width="3"/>
-    <image href="assets/avatar.jpg" x="82" y="367" width="32" height="32" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>
+    <image href="assets/avatar.jpg?v=13" x="82" y="367" width="32" height="32" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>
     <rect x="124" y="354" width="80" height="20" rx="10" fill="#1f5ba8"/>
     <text x="164" y="368" text-anchor="middle" class="cm-l">📍 Lộc ở đây!</text>`;
   }
