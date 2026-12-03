@@ -4,8 +4,8 @@ const CFG = {
   endISO: "2026-12-06T12:00:00+07:00",
   venueName: "Trường Đại học Khoa học Tự nhiên – Cơ sở 1",
   venueAddress: "227 Nguyễn Văn Cừ, Phường Chợ Quán, TP.HCM",
-  // TODO(Lộc): chốt toạ độ điểm đứng trong sân trường. Hiện đang là điểm gần đúng của trường.
-  meet: { lat: 10.7626203, lng: 106.6820152, label: "Sân trường KHTN" },
+  // Toạ độ chung của trường (điểm đích của bản đồ ngoài trường). Điểm đứng cụ thể nằm ở sơ đồ trong trường.
+  meet: { lat: 10.7626203, lng: 106.6820152, label: "Trường KHTN" },
   parking: {
     nowzone: { lat: 10.7643404, lng: 106.6824603, name: "Nowzone", addr: "235 Nguyễn Văn Cừ" },
     sphcm:   { lat: 10.761394,  lng: 106.6821834, name: "ĐH Sư phạm TP.HCM", addr: "280 An Dương Vương" }
@@ -128,24 +128,33 @@ function steps() {
   return [
     { t: "Tới khu Nguyễn Văn Cừ", x: `Trường ở ${CFG.venueAddress}. Mình gửi xe gần đó rồi đi bộ vào.`, m: "" },
     { t: `Gửi xe ở ${p.name}`, x: `${p.name}, ${p.addr}. Nhớ giữ kỹ vé xe nhé.`, m: "" },
-    { t: "Đi bộ vào trường", x: "Đi bộ tới cổng Trường ĐH KHTN, 227 Nguyễn Văn Cừ rồi vào sân trường.", m: `Khoảng ${km(dist)} (đường chim bay)` },
-    { t: "Gặp Lộc ở sân trường", x: "Tới sân trường là thấy Lộc. Chưa thấy thì nhắn Messenger hoặc gọi Lộc nhé!", m: "10:30 – 12:00 · Chủ Nhật 06.12" }
+    { t: "Đi bộ tới trường", x: "Đi bộ tới Trường ĐH KHTN, 227 Nguyễn Văn Cừ.", m: `Khoảng ${km(dist)} (đường chim bay)` },
+    { t: "Vào cổng chính", x: "Vào cổng chính trên đường Nguyễn Văn Cừ, đi thẳng là thấy cột cờ giữa sân trường.", m: "Bản đồ chuyển sang sơ đồ trong trường" },
+    { t: "Gặp Lộc ở toà I", x: "Lộc đứng gần chân cầu thang toà I. Chưa thấy thì nhắn Messenger hoặc gọi Lộc nhé!", m: "10:30 – 12:00 · Chủ Nhật 06.12" }
   ];
 }
 
 function clearLayers() { layers.forEach(l => map.removeLayer(l)); layers = []; }
 const add = l => { l.addTo(map); layers.push(l); return l; };
 
+function showView(v) {
+  $("#leaflet").style.display = v === "osm" ? "block" : "none";
+  $("#campus").hidden = v !== "campus";
+  if (v === "osm" && map) map.invalidateSize();
+}
+
 async function renderMap() {
   if (!map) return;
-  const p = CFG.parking[state.park], i = state.step;
+  const i = state.step;
   const token = state.token = (state.token || 0) + 1;
+  if (i >= 3) { showView("campus"); $("#campus").innerHTML = campusSVG(i); return; }
+  showView("osm");
+  const p = CFG.parking[state.park];
   clearLayers();
   const P = [p.lat, p.lng], M = [CFG.meet.lat, CFG.meet.lng];
 
-  // Chỉ hiện cái cần thiết ở mỗi bước
-  add(L.marker(P, { icon: pinIcon("🛵", i === 3 ? "dim" : "", p.name) }));
-  if (i >= 2) add(L.marker(M, { icon: pinIcon("", i === 3 ? "loc" : "dim", i === 3 ? "Lộc ở đây!" : CFG.meet.label) }));
+  add(L.marker(P, { icon: pinIcon("🛵", "", p.name) }));
+  if (i >= 2) add(L.marker(M, { icon: pinIcon("🎓", "", CFG.meet.label) }));
 
   if (i >= 2) {
     const r = await walkRoute(p, CFG.meet);
@@ -158,8 +167,61 @@ async function renderMap() {
   const b = L.latLngBounds([P, M]);
   if (i === 0) map.flyToBounds(b.pad(.6), { duration: .8, maxZoom: 17 });
   else if (i === 1) map.flyTo(P, 18, { duration: .8 });
-  else if (i === 2) map.flyToBounds(b.pad(.4), { duration: .8, maxZoom: 19 });
-  else map.flyTo(M, 18, { duration: .8 });
+  else map.flyToBounds(b.pad(.4), { duration: .8, maxZoom: 19 });
+}
+
+/* ---------- Sơ đồ trong trường (SVG, không theo tỉ lệ) ---------- */
+function bld(x, y, w, h, label, o = {}) {
+  const fill = o.fill || "#ffe9a3", fs = o.fs || 11;
+  let g = `<rect x="${x + 3}" y="${y + 3}" width="${w}" height="${h}" rx="9" fill="#14305f" opacity=".85"/>`;
+  g += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${fill}" stroke="#14305f" stroke-width="2.5"/>`;
+  const cx = x + w / 2, cy = y + h / 2;
+  g += o.rot
+    ? `<text transform="translate(${cx} ${cy}) rotate(-90)" text-anchor="middle" dy=".35em" class="cm-t" font-size="${fs}">${label}</text>`
+    : `<text x="${cx}" y="${cy}" text-anchor="middle" dy=".35em" class="cm-t" font-size="${fs}">${label}</text>`;
+  return g;
+}
+function campusSVG(i) {
+  const showPin = i >= 4;
+  let s = `<svg viewBox="0 0 360 420" role="img" aria-label="Sơ đồ trong sân trường: cổng chính, cột cờ, toà I">
+  <rect width="360" height="420" fill="#eef3e4"/>
+  <rect x="162" y="70" width="36" height="322" rx="6" fill="#dfe4ee"/>
+  <rect x="14" y="268" width="332" height="22" fill="#dfe4ee"/>
+  <line x1="180" y1="76" x2="180" y2="388" stroke="#fff" stroke-width="2" stroke-dasharray="8 8"/>
+  ${bld(24, 24, 312, 40, "Block F", { fs: 14 })}
+  ${bld(30, 98, 50, 150, "Block C", { rot: true, fs: 12 })}
+  ${bld(96, 98, 50, 150, "Block B", { rot: true, fs: 12 })}
+  ${bld(214, 98, 50, 150, "Block A", { rot: true, fs: 12 })}
+  ${bld(284, 98, 50, 150, "Block E", { rot: true, fs: 12 })}
+  ${bld(214, 306, 100, 50, "Giảng đường 1", { fs: 11 })}
+  ${bld(214, 362, 100, 24, "Trung tâm Tin học", { fs: 9.5 })}
+  ${bld(22, 318, 98, 64, "TOÀ I", { fs: 16, fill: showPin ? "#ffd666" : "#ffe9a3" })}
+  <g class="stairs">${[0, 1, 2, 3, 4].map(k => `<rect x="120" y="${338 + k * 5}" width="${6 + k * 2}" height="4" rx="1" fill="#14305f"/>`).join("")}</g>
+  <circle cx="180" cy="236" r="15" fill="#cfe3c4" stroke="#14305f" stroke-width="2"/>
+  <line x1="180" y1="250" x2="180" y2="214" stroke="#14305f" stroke-width="2.5"/>
+  <path d="M181,214 h18 v11 h-18z" fill="#e0402f" stroke="#14305f" stroke-width="1.5"/>
+  <text x="180" y="266" text-anchor="middle" class="cm-s">Cột cờ</text>
+  <rect x="0" y="392" width="360" height="28" fill="#3a4a63"/>
+  <line x1="0" y1="406" x2="360" y2="406" stroke="#fff" stroke-opacity=".5" stroke-dasharray="14 10"/>
+  <rect x="158" y="382" width="7" height="14" rx="2" fill="#ffd666" stroke="#14305f" stroke-width="1.5"/>
+  <rect x="195" y="382" width="7" height="14" rx="2" fill="#ffd666" stroke="#14305f" stroke-width="1.5"/>
+  <text x="180" y="418" text-anchor="middle" class="cm-g">CỔNG CHÍNH</text>
+  <text x="300" y="418" text-anchor="middle" class="cm-st">Đường Nguyễn Văn Cừ</text>
+  <g transform="translate(338 86)"><circle r="11" fill="#fff" stroke="#14305f" stroke-width="1.5"/><path d="M0,-8 L4,4 L0,1 L-4,4z" fill="#e0402f"/></g>`;
+  if (i === 3) {
+    s += `<circle cx="180" cy="390" r="12" class="ring" fill="none" stroke="#1f5ba8" stroke-width="3"/>
+    <path d="M180,386 L180,284" class="route" fill="none" stroke="#1f5ba8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M172,292 L180,278 L188,292" fill="none" stroke="#1f5ba8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  } else {
+    s += `<path d="M180,388 L180,349 L158,349" class="route" fill="none" stroke="#1f5ba8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="150" cy="349" r="17" class="ring" fill="none" stroke="#1f5ba8" stroke-width="3"/>
+    <clipPath id="av"><circle cx="150" cy="349" r="15"/></clipPath>
+    <circle cx="150" cy="349" r="17" fill="#fff" stroke="#1f5ba8" stroke-width="3"/>
+    <image href="assets/avatar.jpg" x="135" y="334" width="30" height="30" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>
+    <rect x="96" y="290" width="88" height="21" rx="10.5" fill="#1f5ba8"/>
+    <text x="140" y="304" text-anchor="middle" class="cm-l">📍 Lộc ở đây!</text>`;
+  }
+  return s + `</svg>`;
 }
 
 function updateStepText() {
@@ -182,13 +244,13 @@ function updateLinks() {
 }
 
 function go(step) {
-  state.step = Math.max(0, Math.min(3, step));
+  state.step = Math.max(0, Math.min(4, step));
   updateStepText();
   renderMap();
 }
 
 function initMap() {
-  $("#dots").innerHTML = "<i></i><i></i><i></i><i></i>";
+  $("#dots").innerHTML = "<i></i><i></i><i></i><i></i><i></i>";
   updateLinks();
   updateStepText();
   if (typeof L === "undefined") { $("#mapFallback").hidden = false; return; }
@@ -210,6 +272,6 @@ $$(".seg-btn").forEach(b => b.addEventListener("click", () => {
   state.park = b.dataset.park; state.routeMeta = ""; updateLinks(); go(0);
 }));
 $("#prevBtn").addEventListener("click", () => go(state.step - 1));
-$("#nextBtn").addEventListener("click", () => go(state.step === 3 ? 0 : state.step + 1));
+$("#nextBtn").addEventListener("click", () => go(state.step === 4 ? 0 : state.step + 1));
 
 initMap();

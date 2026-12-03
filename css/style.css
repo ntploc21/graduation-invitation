@@ -126,3 +126,13 @@ a{color:inherit}
   .reveal{opacity:1;transform:none}
 }
 @media (min-width:520px){body{padding-top:20px}.page{border-radius:28px}}
+
+/* ---------- sơ đồ trong trường ---------- */
+#campus svg{display:block;width:100%;height:auto}
+.cm-t{font-family:"Baloo 2",sans-serif;font-weight:800;fill:#14305f}
+.cm-s{font:600 10px "Be Vietnam Pro",sans-serif;fill:#5d6b82}
+.cm-g{font:700 11px "Be Vietnam Pro",sans-serif;fill:#ffd666;letter-spacing:.08em}
+.cm-st{font:500 9px "Be Vietnam Pro",sans-serif;fill:#cbd5e6}
+.cm-l{font:700 11px "Be Vietnam Pro",sans-serif;fill:#fff}
+.ring{transform-box:fill-box;transform-origin:center;animation:pulse 1.6s ease-out infinite}
+#campus[hidden]{display:none}
