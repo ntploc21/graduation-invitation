@@ -38,7 +38,9 @@ const PRONOUNS = ["anh", "chị", "em", "bạn", "cô", "chú", "bác", "thầy"
 function guestFromHash() {
   let h = location.hash.slice(1);
   try { h = decodeURIComponent(h); } catch (e) { /* giữ nguyên */ }
-  h = h.replace(/[-_+.]+/g, " ").replace(/[^\p{L}\p{N} ]/gu, "").replace(/\s+/g, " ").trim().slice(0, 40);
+  // "--" giữ lại một dấu gạch ngang thật (vd. CTIN--A → CTIN-A); các dấu - _ + . còn lại thành khoảng trắng
+  h = h.replace(/--/g, "\u0001").replace(/[-_+.]+/g, " ").replace(/\u0001/g, "-")
+    .replace(/[^\p{L}\p{N} -]/gu, "").replace(/\s+/g, " ").trim().slice(0, 40);
   if (!h || /^(map|card|contact)$/i.test(h)) return "";
   if (h !== h.toLowerCase()) return h; // người gửi đã viết hoa sẵn thì giữ nguyên
   return h.split(" ").map((w, i) =>
