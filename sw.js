@@ -1,7 +1,7 @@
 /* Service worker: cache trang để mở lại được khi không có mạng.
    Không cache ô bản đồ OpenStreetMap (chính sách OSM). Khi offline, app.js tự hiện sơ đồ SVG.
    Đổi CACHE khi sửa file trong CORE. */
-const CACHE = "loc-grad-v26";
+const CACHE = "loc-grad-v27";
 const CORE = [
   "./",
   "index.html",
@@ -12,6 +12,9 @@ const CORE = [
   "js/spitfire-allow.js?v=1",
   "spitfire/",
   "spitfire/index.html",
+  "axon/",
+  "axon/index.html",
+  "js/axon-allow.js?v=1",
   "assets/invitation-spitfire.jpg?v=1",
   "assets/invitation.jpg?v=15",
   "assets/avatar.jpg?v=15",
@@ -66,7 +69,7 @@ self.addEventListener("fetch", e => {
         if (res.ok) cache.put(key, res.clone());
         return res;
       } catch (err) {
-        const home = new URL(u.pathname.startsWith("/spitfire") ? "spitfire/" : "./", self.registration.scope).href;
+        const home = new URL((u.pathname.match(/^\/(spitfire|axon)\//) || [""])[0].slice(1) || "./", self.registration.scope).href;
         return (await cache.match(key)) || (await cache.match(home)) || Response.error();
       }
     })());

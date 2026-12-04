@@ -28,6 +28,11 @@ The real names are in `~/hcmus/spitfire-members.txt` (outside the repo, do not c
 To add a name or a nickname, edit that file and run `node tools/build-spitfire-allow.mjs`, then bump the `?v` of `spitfire-allow.js` in `spitfire/index.html` and `sw.js`.
 If you change shared text in `index.html`, change it in `spitfire/index.html` too.
 
+## Axon page
+`/axon/` is the Spitfire page without the after-party part. It uses the general card and the 10:30–12:00 arrival time.
+Its name list is `js/axon-allow.js` (Spitfire members plus the names in `~/hcmus/axon-extra.txt`).
+Build it with `node tools/build-spitfire-allow.mjs --out js/axon-allow.js ~/hcmus/spitfire-members.txt ~/hcmus/axon-extra.txt`.
+
 ## Offline
 `sw.js` caches the page, Leaflet, fonts and images. Both walking routes are fixed in `CFG`.
 OSM tiles are not cached (OSM policy). With no network, or if tiles fail, the map shows an SVG sketch.
