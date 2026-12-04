@@ -11,7 +11,7 @@ function guestNorm(s) {
 // Tên người dùng gõ trong link: bỏ đại từ ở đầu ("anh Bình" -> ["binh"])
 function guestTokens(s) {
   const t = guestNorm(s).split(" ").filter(Boolean);
-  if (t.length > 2 && t[0] === "nguoi" && t[1] === "anh") t.splice(0, 2); // "người anh Tass"
+  if (t.length > 2 && t[0] === "nguoi" && GUEST_PRON.indexOf(t[1]) >= 0) t.splice(0, 2); // "người anh Tass"
   else if (t.length > 1 && GUEST_PRON.indexOf(t[0]) >= 0) t.shift();
   return t;
 }
