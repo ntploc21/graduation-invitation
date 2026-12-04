@@ -1,12 +1,12 @@
 /* Service worker: cache trang để mở lại được khi không có mạng.
    Không cache ô bản đồ OpenStreetMap (chính sách OSM). Khi offline, app.js tự hiện sơ đồ SVG.
    Đổi CACHE khi sửa file trong CORE. */
-const CACHE = "loc-grad-v22";
+const CACHE = "loc-grad-v23";
 const CORE = [
   "./",
   "index.html",
   "css/style.css?v=19",
-  "js/app.js?v=21",
+  "js/app.js?v=22",
   "js/chai.js?v=20",
   "js/guest-key.js?v=2",
   "js/spitfire-allow.js?v=1",

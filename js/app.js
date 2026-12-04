@@ -3,6 +3,7 @@
 const BASE = new URL("../", document.currentScript.src).href;
 const CFG = {
   timeLabel: "10:30 – 12:00",
+  chatApp: "Messenger",
   startISO: "2026-12-06T10:30:00+07:00",
   endISO: "2026-12-06T12:00:00+07:00",
   venueName: "Trường Đại học Khoa học Tự nhiên – Cơ sở 1",
@@ -154,7 +155,7 @@ function steps() {
     sp
       ? { t: "Vào trường qua lối thông", x: "Qua lối thông, đi vào giữa Toà C và Toà B, xuống phía dưới.", m: "Bản đồ chuyển sang sơ đồ trong trường" }
       : { t: "Vào cổng chính", x: "Vào cổng chính trên đường Nguyễn Văn Cừ, đi thẳng là thấy cột cờ giữa sân trường.", m: "Bản đồ chuyển sang sơ đồ trong trường" },
-    { t: "Gặp Lộc ở toà I", x: "Lộc đứng giữa toà I và đường Nguyễn Văn Cừ, gần chân cầu thang. Chưa thấy thì nhắn Messenger hoặc gọi Lộc nhé!", m: `${CFG.timeLabel} · Chủ Nhật 06.12` }
+    { t: "Gặp Lộc ở toà I", x: `Lộc đứng giữa toà I và đường Nguyễn Văn Cừ, gần chân cầu thang. Chưa thấy thì nhắn ${CFG.chatApp} hoặc gọi Lộc nhé!`, m: `${CFG.timeLabel} · Chủ Nhật 06.12` }
   ];
 }
 
