@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff8e7">
+<title>Thiệp mời tốt nghiệp – Phước Lộc</title>
+<meta name="description" content="Thân mời bạn đến chung vui cùng Phước Lộc trong ngày tốt nghiệp. Lễ 10:30–11:30, Chủ Nhật 06.12.2026, Trường ĐH KHTN, sau đó cùng đi MOO BEEF STEAK (đặt bàn 12:00).">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Graduation Invitation – Phước Lộc">
+<meta property="og:description" content="Chủ Nhật 06.12.2026 · Lễ 10:30–11:30 · Trường ĐH KHTN · MOO BEEF STEAK 12:00">
+<meta property="og:url" content="https://graduation.ntploc21.xyz/spitfire/">
+<meta property="og:image" content="https://graduation.ntploc21.xyz/assets/invitation-spitfire.jpg?v=1">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="../css/style.css?v=19">
+</head>
+<body>
+<main class="page">
+
+  <!-- HERO -->
+  <header class="hero">
+    <span class="spark s1">✦</span><span class="spark s2">✦</span><span class="spark s3">✦</span>
+    <div class="ribbon ribbon-sm">HCMUS&nbsp; / &nbsp;CLASS OF 2026</div>
+    <h1 class="title">
+      <span class="t1">Graduation</span>
+      <span class="ribbon ribbon-lg"><span class="t2">Invitation!</span></span>
+    </h1>
+    <p class="greet">Thân mời <b id="guestName">bạn</b></p>
+    <p class="lead">Đến chung vui cùng mình trong ngày tốt nghiệp nhé!</p>
+    <div class="countdown" id="countdown" aria-live="polite"></div>
+  </header>
+
+  <!-- CARD -->
+  <section class="block reveal" id="card">
+    <div class="photo-card">
+      <img src="../assets/invitation-spitfire.jpg?v=1" width="1600" height="1066" alt="Thiệp mời team Spitfire: Phước Lộc tốt nghiệp, 06.12 Chủ Nhật 2026, 10:30–11:30, Trường ĐH KHTN">
+    </div>
+    <div class="row-btns">
+      <a class="btn btn-ghost" href="../assets/invitation-spitfire.jpg?v=1" download="Thiep-moi-Spitfire-Phuoc-Loc.jpg">⬇ Lưu thiệp</a>
+    </div>
+  </section>
+
+  <!-- TICKET -->
+  <section class="block reveal">
+    <div class="ticket">
+      <div class="tk-left">
+        <small>GIỜ LỄ</small>
+        <strong>10:30 – 11:30</strong>
+        <span>Chủ Nhật · 06.12.2026</span>
+      </div>
+      <div class="tk-right">
+        <small>ĐIỂM HẸN</small>
+        <strong>Trường ĐH KHTN</strong>
+        <span>227 Nguyễn Văn Cừ, P. Chợ Quán, TP.HCM</span>
+      </div>
+    </div>
+    <div class="row-btns">
+      <button class="btn btn-blue" id="calBtn" type="button">📅 Thêm vào lịch</button>
+      <a class="btn btn-ghost" href="#map">📍 Xem đường đi</a>
+      <button class="btn btn-ghost" id="shareBtn" type="button">↗ Chia sẻ</button>
+    </div>
+  </section>
+
+  <!-- INFO -->
+  <section class="block reveal">
+    <h2 class="h2">Thông tin nhanh</h2>
+    <div class="tiles">
+      <div class="tile"><i>🎓</i><b>Ngành học</b><span>Khoa Học Máy Tính (Computer Science)</span></div>
+      <div class="tile"><i>👥</i><b>Lớp</b><span>APCS (22–26)</span></div>
+      <div class="tile"><i>🏫</i><b>Trường</b><span>ĐH Khoa học Tự nhiên – ĐHQG TP.HCM</span></div>
+      <div class="tile"><i>🎉</i><b>Lễ</b><span>Tốt nghiệp</span></div>
+      <div class="tile"><i>⏰</i><b>Giờ lễ</b><span>10:30 – 11:30, Chủ Nhật 06.12</span></div>
+      <div class="tile"><i>👕</i><b>Dress code</b><span>Thoải mái, không có dress code</span></div>
+      <div class="tile wide"><i>🍽️</i><b>Sau lễ</b><span>Cùng đi tới MOO BEEF STEAK, đã đặt bàn lúc 12:00, bàn tên Phước Lộc</span></div>
+      <div class="tile wide"><i>🎁</i><b>Quà tặng</b><span>Không cần quà đâu, bạn đến là vui rồi!</span></div>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section class="block reveal" id="map">
+    <h2 class="h2">Đường đi tìm Lộc</h2>
+    <p class="sub">Chọn nơi gửi xe, rồi bấm <b>Tiếp</b> để đi từng bước. Kéo để di chuyển bản đồ, chụm hai ngón để phóng to.</p>
+
+    <div class="seg" role="tablist" aria-label="Chỗ gửi xe">
+      <button class="seg-btn on" role="tab" aria-selected="true" data-park="nowzone" type="button">🛵 Gửi ở Nowzone</button>
+      <button class="seg-btn" role="tab" aria-selected="false" data-park="sphcm" type="button">🛵 Gửi ở ĐH Sư phạm</button>
+    </div>
+
+    <div class="mapwrap">
+      <div id="leaflet" aria-label="Bản đồ đường đi"></div>
+      <div id="outdoor" hidden></div>
+      <div id="campus" hidden></div>
+    </div>
+
+    <div class="stepper">
+      <div class="dots" id="dots"></div>
+      <div class="step-card">
+        <div class="step-no" id="stepNo">1</div>
+        <div>
+          <h3 id="stepTitle"></h3>
+          <p id="stepText"></p>
+          <p class="meta" id="stepMeta"></p>
+        </div>
+      </div>
+      <div class="row-btns">
+        <button class="btn btn-ghost" id="prevBtn" type="button">← Lùi</button>
+        <button class="btn btn-blue" id="nextBtn" type="button">Tiếp →</button>
+      </div>
+    </div>
+
+    <div class="row-btns">
+      <a class="btn btn-yellow" id="dirBtn" target="_blank" rel="noopener" href="#">🧭 Chỉ đường từ chỗ gửi xe</a>
+      <a class="btn btn-ghost" id="gmapBtn" target="_blank" rel="noopener" href="#">Mở Google Maps</a>
+    </div>
+    <p class="note">Tuyến đi bộ ngoài trường là gần đúng. Sơ đồ trong trường là hình minh hoạ, không theo tỉ lệ.</p>
+    <p class="note" id="offNote" hidden>Đang không có mạng hoặc bản đồ không tải được, nên đang hiện sơ đồ minh hoạ thay cho bản đồ thật.</p>
+  </section>
+
+  <!-- AFTER -->
+  <section class="block reveal" id="after">
+    <h2 class="h2">Sau lễ: MOO BEEF STEAK</h2>
+    <p class="sub">Xong lễ, mình cùng đi tiếp tới MOO BEEF STEAK. Đây là đường đi từ trường.</p>
+    <div class="step-card book">
+      <div class="step-no">🍽️</div>
+      <div>
+        <h3>Đã đặt bàn lúc 12:00</h3>
+        <p>Bàn: <b>Phước Lộc</b>. Người đặt: anh Kiên Trần. Địa chỉ: 109 Lý Tự Trọng. Tới nơi thì báo bàn tên Phước Lộc với nhà hàng nhé.</p>
+      </div>
+    </div>
+    <div class="mapwrap map-gap">
+      <div id="chai" aria-label="Bản đồ đường đi từ HCMUS tới MOO BEEF STEAK"></div>
+      <div class="map-off" id="chaiOff" hidden>Không tải được bản đồ. Bấm “Chỉ đường” bên dưới để mở Google Maps nhé.</div>
+    </div>
+    <div class="step-card chai-card">
+      <div class="step-no">📍</div>
+      <div>
+        <h3>Từ HCMUS tới MOO BEEF STEAK</h3>
+        <p class="meta" id="chaiMeta"></p>
+        <p>Tuyến đi xe gợi ý, có thể khác tuỳ giao thông.</p>
+      </div>
+    </div>
+    <div class="row-btns">
+      <a class="btn btn-yellow" id="chaiDir" target="_blank" rel="noopener" href="#">🧭 Chỉ đường từ HCMUS</a>
+      <a class="btn btn-ghost" id="chaiPlace" target="_blank" rel="noopener" href="#">Xem MOO BEEF STEAK</a>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="block reveal" id="contact">
+    <h2 class="h2">Không tìm thấy Lộc?</h2>
+    <div class="contact">
+      <img src="../assets/avatar.jpg?v=15" width="72" height="72" alt="Phước Lộc" class="avatar">
+      <div>
+        <b>Nguyễn Thanh Phước Lộc</b>
+        <a href="https://axon.enterprise.slack.com/team/U0ARE4J4UP3" target="_blank" rel="noopener">💬 Slack: locnguyen@axon.com</a>
+        <a href="tel:0708490658">📞 0708 490 658</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">Made with ❤ by Phước Lộc · HCMUS · Class of 2026</footer>
+</main>
+
+<nav class="dock" aria-label="Thao tác nhanh">
+  <a href="#map" class="btn btn-blue">📍 Đường đi</a>
+  <a href="tel:0708490658" class="btn btn-yellow">📞 Gọi Lộc</a>
+</nav>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script src="../vendor/leaflet/leaflet.js"></script>
+<script src="../js/guest-key.js?v=1"></script>
+<script src="../js/spitfire-allow.js?v=1"></script>
+<script>
+window.PAGE = {
+  endISO: "2026-12-06T11:30:00+07:00",
+  timeLabel: "10:30 – 11:30",
+  guestDefault: "team Spitfire",
+  calTitle: "Lễ tốt nghiệp của Phước Lộc (HCMUS)",
+  calDetails: "Giờ lễ: 10:30–11:30. Sau lễ cùng đi MOO BEEF STEAK (đặt bàn 12:00, bàn tên Phước Lộc, người đặt: anh Kiên Trần): https://maps.app.goo.gl/hdhiJstJYVW8BATX7. Dress code thoải mái, không cần quà."
+};
+</script>
+<script src="../js/app.js?v=21"></script>
+<script src="../js/chai.js?v=20"></script>
+</body>
+</html>
