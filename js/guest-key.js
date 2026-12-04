@@ -5,7 +5,7 @@ var GUEST_PRON = ["anh", "chi", "em", "ban", "co", "chu", "bac", "thay", "di", "
 
 // "Nguyễn Văn A" -> "nguyen van a" (bỏ dấu, chữ thường, chỉ giữ a-z 0-9)
 function guestNorm(s) {
-  return String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d")
+  return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d")
     .toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 // Tên người dùng gõ trong link: bỏ đại từ ở đầu ("anh Bình" -> ["binh"])
