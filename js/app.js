@@ -67,6 +67,12 @@ function renderGuest() {
   // Trang /spitfire/ có danh sách tên cho phép (guest-key.js); tên không có trong danh sách thì bỏ, hiện tên mặc định.
   if (name && window.GUEST_ALLOW && !guestAllowed(name)) name = "";
   $("#guestName").textContent = name || CFG.guestDefault || "bạn";
+  // Câu "…, mọi người đến là vui rồi ạ": đổi "mọi người" theo đại từ ở đầu tên (anh/chị/em…); không có thì giữ nguyên.
+  const gift = $("#giftWho");
+  if (gift) {
+    const t = name.toLowerCase().split(" ").slice(0, 2).find(w => PRONOUNS.includes(w));
+    gift.textContent = t || "mọi người";
+  }
 }
 addEventListener("hashchange", renderGuest);
 renderGuest();
