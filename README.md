@@ -17,4 +17,18 @@ Use the guest name only: `.../#anh-minh` or `.../#Chị-Lan`.
 
 ## Edit
 All facts and map points are in the `CFG` object at the top of `js/app.js`.
-Open item: set the exact meeting point in `CFG.meet`.
+
+## Spitfire page
+`/spitfire/` is a copy of the page for the Spitfire team. It has its own card (`assets/invitation-spitfire.jpg`),
+ceremony time 10:30–11:30, and an extra map from HCMUS to MOO BEEF STEAK (`js/chai.js`).
+Page settings are in `window.PAGE` at the bottom of `spitfire/index.html`.
+Guest names on `/spitfire/` are checked against a list of Spitfire members.
+A name not in the list shows "team Spitfire". The list is stored as hashes in `js/spitfire-allow.js`.
+The real names are in `~/hcmus/spitfire-members.txt` (outside the repo, do not commit it).
+To add a name or a nickname, edit that file and run `node tools/build-spitfire-allow.mjs`, then bump the `?v` of `spitfire-allow.js` in `spitfire/index.html` and `sw.js`.
+If you change shared text in `index.html`, change it in `spitfire/index.html` too.
+
+## Offline
+`sw.js` caches the page, Leaflet, fonts and images. Both walking routes are fixed in `CFG`.
+OSM tiles are not cached (OSM policy). With no network, or if tiles fail, the map shows an SVG sketch.
+When you change a cached file: bump `?v=N` in `index.html` and `CACHE` in `sw.js`, and update `CORE` if the `?v=N` names change.

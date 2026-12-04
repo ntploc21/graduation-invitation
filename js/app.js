@@ -1,5 +1,8 @@
 /* ===================== CONFIG ===================== */
+// Thư mục gốc của site (trang con như /spitfire/ nằm trong thư mục khác), lấy từ đường dẫn của chính file này.
+const BASE = new URL("../", document.currentScript.src).href;
 const CFG = {
+  timeLabel: "10:30 – 12:00",
   startISO: "2026-12-06T10:30:00+07:00",
   endISO: "2026-12-06T12:00:00+07:00",
   venueName: "Trường Đại học Khoa học Tự nhiên – Cơ sở 1",
@@ -7,7 +10,13 @@ const CFG = {
   // Điểm Lộc đứng: phía trước toà I, giữa toà nhà và đường Nguyễn Văn Cừ (Lộc đã xác nhận trên bản đồ).
   meet: { lat: 10.7626681, lng: 106.68246, label: "Lộc ở đây!" },
   parking: {
-    nowzone: { lat: 10.7643404, lng: 106.6824603, name: "Nowzone", addr: "235 Nguyễn Văn Cừ" },
+    // Tuyến đi bộ lấy một lần từ máy chủ định tuyến OSM rồi lưu cố định, để chạy được khi không có mạng.
+    nowzone: { lat: 10.7643404, lng: 106.6824603, name: "Nowzone", addr: "235 Nguyễn Văn Cừ",
+    route: [
+      [10.764267, 106.682268], [10.764249, 106.682275], [10.763544, 106.682554],
+      [10.763515, 106.682469], [10.763487, 106.682396], [10.76288, 106.682637],
+      [10.76285, 106.682551], [10.762831, 106.682499], [10.762801, 106.682412]
+    ] },
     sphcm:   { lat: 10.761394,  lng: 106.6821834, name: "ĐH Sư phạm TP.HCM", addr: "280 An Dương Vương",
     // Lối đi thông giữa ĐH Sư phạm và KHTN (Lộc vẽ tay). Bản đồ định tuyến không biết lối này nên vẽ cố định.
     via: [
@@ -19,6 +28,11 @@ const CFG = {
     ] }
   }
 };
+
+CFG.calTitle = "Lễ tốt nghiệp của Phước Lộc (HCMUS)";
+CFG.calDetails = "Khung giờ nên tới: 10:30–12:00. Dress code thoải mái, không cần quà.";
+// Trang con (vd. /spitfire/) khai báo window.PAGE trước khi nạp file này để đổi giờ và nội dung lịch.
+Object.assign(CFG, window.PAGE || {});
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -48,8 +62,10 @@ function guestFromHash() {
   ).join(" ");
 }
 function renderGuest() {
-  const name = guestFromHash();
-  $("#guestName").textContent = name || "bạn";
+  let name = guestFromHash();
+  // Trang /spitfire/ có danh sách tên cho phép (guest-key.js); tên không có trong danh sách thì bỏ, hiện tên mặc định.
+  if (name && window.GUEST_ALLOW && !guestAllowed(name)) name = "";
+  $("#guestName").textContent = name || CFG.guestDefault || "bạn";
 }
 addEventListener("hashchange", renderGuest);
 renderGuest();
@@ -75,10 +91,10 @@ $("#calBtn").addEventListener("click", () => {
   const z = iso => new Date(iso).toISOString().replace(/[-:]|\.\d{3}/g, "");
   const p = new URLSearchParams({
     action: "TEMPLATE",
-    text: "Lễ tốt nghiệp của Phước Lộc (HCMUS)",
+    text: CFG.calTitle,
     dates: `${z(CFG.startISO)}/${z(CFG.endISO)}`,
     location: `${CFG.venueName}, ${CFG.venueAddress}`,
-    details: "Khung giờ nên tới: 10:30–12:00. Dress code thoải mái, không cần quà. Xem đường đi: " + location.href.split("#")[0]
+    details: CFG.calDetails + " Xem đường đi: " + location.href.split("#")[0]
   });
   window.open("https://calendar.google.com/calendar/render?" + p, "_blank", "noopener");
 });
@@ -98,8 +114,9 @@ const io = "IntersectionObserver" in window
 $$(".reveal").forEach(el => io ? io.observe(el) : el.classList.add("in"));
 
 /* ===================== BẢN ĐỒ TỪNG BƯỚC ===================== */
-const state = { park: "nowzone", step: 0, routeCache: {} };
-let map, layers = [];
+const state = { park: "nowzone", step: 0, offline: !navigator.onLine };
+let map, tiles, layers = [];
+const net = { ok: 0, err: 0 };
 
 const km = m => m >= 1000 ? (m / 1000).toFixed(1) + " km" : Math.round(m / 10) * 10 + " m";
 function haversine(a, b) {
@@ -116,46 +133,28 @@ function pinIcon(html, cls = "", label = "") {
     iconSize: [z, z], iconAnchor: [z / 2, z / 2]
   });
 }
-// Tuyến đi bộ thật từ máy chủ định tuyến công cộng; lỗi thì vẽ đường thẳng.
 function polyLen(pts) {
   let d = 0;
   for (let i = 1; i < pts.length; i++) d += haversine({ lat: pts[i - 1][0], lng: pts[i - 1][1] }, { lat: pts[i][0], lng: pts[i][1] });
   return d;
 }
-async function walkRoute(a, b) {
-  if (a.via) {
-    const pts = [[a.lat, a.lng], ...a.via, [b.lat, b.lng]];
-    return { pts, dist: polyLen(pts), exact: true };
-  }
-  const key = `${a.lat},${a.lng}`;
-  if (state.routeCache[key]) return state.routeCache[key];
-  const fallback = { pts: [[a.lat, a.lng], [b.lat, b.lng]], dist: haversine(a, b), exact: false };
-  try {
-    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 4000);
-    const url = `https://routing.openstreetmap.de/routed-foot/route/v1/foot/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`;
-    const r = await fetch(url, { signal: ctl.signal }); clearTimeout(to);
-    const j = await r.json();
-    const rt = j.routes && j.routes[0];
-    if (!rt) throw 0;
-    const res = { pts: rt.geometry.coordinates.map(([x, y]) => [y, x]), dist: rt.distance, exact: true };
-    return (state.routeCache[key] = res);
-  } catch (e) { return fallback; }
-}
+// Cả hai tuyến đều là đường cố định, không gọi máy chủ định tuyến.
+function walkPts(p) { return [[p.lat, p.lng], ...(p.via || p.route), [CFG.meet.lat, CFG.meet.lng]]; }
 
 function steps() {
   const p = CFG.parking[state.park];
-  const dist = haversine(p, CFG.meet);
+  const walk = `Khoảng ${km(polyLen(walkPts(p)))} đi bộ`;
   const sp = !!p.via;
   return [
     { t: "Tới khu Nguyễn Văn Cừ", x: `Trường ở ${CFG.venueAddress}. Mình gửi xe gần đó rồi đi bộ vào.`, m: "" },
     { t: `Gửi xe ở ${p.name}`, x: `${p.name}, ${p.addr}. Nhớ giữ kỹ vé xe nhé.`, m: "" },
     sp
-      ? { t: "Đi qua lối thông giữa hai trường", x: "Từ ĐH Sư phạm, đi theo lối đi nhỏ thông sang Trường ĐH KHTN. Lộc đứng ở phía trước toà I, sát đường Nguyễn Văn Cừ.", m: `Khoảng ${km(polyLen([[p.lat, p.lng], ...p.via, [CFG.meet.lat, CFG.meet.lng]]))} đi bộ` }
-      : { t: "Đi bộ tới trường", x: "Đi bộ tới Trường ĐH KHTN, 227 Nguyễn Văn Cừ. Lộc đứng ở phía trước toà I, sát đường Nguyễn Văn Cừ.", m: `Khoảng ${km(dist)} (đường chim bay)` },
+      ? { t: "Đi qua lối thông giữa hai trường", x: "Từ ĐH Sư phạm, đi theo lối đi nhỏ thông sang Trường ĐH KHTN. Lộc đứng ở phía trước toà I, sát đường Nguyễn Văn Cừ.", m: walk }
+      : { t: "Đi bộ tới trường", x: "Đi bộ tới Trường ĐH KHTN, 227 Nguyễn Văn Cừ. Lộc đứng ở phía trước toà I, sát đường Nguyễn Văn Cừ.", m: walk },
     sp
       ? { t: "Vào trường qua lối thông", x: "Qua lối thông, đi vào giữa Toà C và Toà B, xuống phía dưới.", m: "Bản đồ chuyển sang sơ đồ trong trường" }
       : { t: "Vào cổng chính", x: "Vào cổng chính trên đường Nguyễn Văn Cừ, đi thẳng là thấy cột cờ giữa sân trường.", m: "Bản đồ chuyển sang sơ đồ trong trường" },
-    { t: "Gặp Lộc ở toà I", x: "Lộc đứng giữa toà I và đường Nguyễn Văn Cừ, gần chân cầu thang. Chưa thấy thì nhắn Messenger hoặc gọi Lộc nhé!", m: "10:30 – 12:00 · Chủ Nhật 06.12" }
+    { t: "Gặp Lộc ở toà I", x: "Lộc đứng giữa toà I và đường Nguyễn Văn Cừ, gần chân cầu thang. Chưa thấy thì nhắn Messenger hoặc gọi Lộc nhé!", m: `${CFG.timeLabel} · Chủ Nhật 06.12` }
   ];
 }
 
@@ -165,34 +164,67 @@ const add = l => { l.addTo(map); layers.push(l); return l; };
 function showView(v) {
   $("#leaflet").style.display = v === "osm" ? "block" : "none";
   $("#campus").hidden = v !== "campus";
+  $("#outdoor").hidden = v !== "outdoor";
+  $("#offNote").hidden = !(state.offline && v === "outdoor");
   if (v === "osm" && map) map.invalidateSize();
 }
 
-async function renderMap() {
-  if (!map) return;
+function renderMap() {
   const i = state.step;
-  const token = state.token = (state.token || 0) + 1;
   if (i >= 3) { showView("campus"); $("#campus").innerHTML = campusSVG(i, !!CFG.parking[state.park].via); return; }
+  if (state.offline || !map) { showView("outdoor"); $("#outdoor").innerHTML = outdoorSVG(i, state.park); return; }
   showView("osm");
   const p = CFG.parking[state.park];
   clearLayers();
   const P = [p.lat, p.lng], M = [CFG.meet.lat, CFG.meet.lng];
 
   add(L.marker(P, { icon: pinIcon("🛵", "", p.name) }));
-  if (i >= 2) add(L.marker(M, { icon: pinIcon("", "loc", CFG.meet.label) }));
-
   if (i >= 2) {
-    const r = await walkRoute(p, CFG.meet);
-    if (token !== state.token) return; // đã đổi bước hoặc đổi chỗ gửi xe
-    add(L.polyline(r.pts, { color: "#1f5ba8", weight: 5, opacity: .95, lineCap: "round", className: "route" }));
-    state.routeMeta = `Khoảng ${km(r.dist)}${r.exact ? " đi bộ" : " (đường chim bay)"}`;
-    updateStepText();
+    add(L.marker(M, { icon: pinIcon("", "loc", CFG.meet.label) }));
+    add(L.polyline(walkPts(p), { color: "#1f5ba8", weight: 5, opacity: .95, lineCap: "round", className: "route" }));
   }
 
   const b = L.latLngBounds([P, M]);
   if (i === 0) map.flyToBounds(b.pad(.6), { duration: .8, maxZoom: 17 });
   else if (i === 1) map.flyTo(P, 18, { duration: .8 });
   else map.flyToBounds(b.pad(.4), { duration: .8, maxZoom: 19 });
+}
+
+/* ---------- Sơ đồ ngoài trường (SVG): dùng khi không có mạng hoặc bản đồ không tải được ---------- */
+function outdoorSVG(i, key) {
+  const nz = key === "nowzone", rt = "#1f5ba8";
+  const pin = (x, y) => `<circle cx="${x}" cy="${y}" r="20" class="ring" fill="none" stroke="${rt}" stroke-width="3"/>
+    <circle cx="${x}" cy="${y}" r="16" fill="#ffd666" stroke="#14305f" stroke-width="3"/>
+    <text x="${x}" y="${y}" text-anchor="middle" dy=".35em" font-size="16">🛵</text>`;
+  let s = `<svg viewBox="0 0 360 440" role="img" aria-label="Sơ đồ minh hoạ khu vực trường: đường Nguyễn Văn Cừ, Nowzone, ĐH Sư phạm, toà I">
+  <rect width="360" height="440" fill="#eef3e4"/>
+  <rect x="220" y="0" width="42" height="440" fill="#dfe4ee"/>
+  <rect x="262" y="0" width="60" height="440" fill="#3a4a63"/>
+  <line x1="292" y1="0" x2="292" y2="268" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="12 9"/>
+    <text transform="translate(292 352) rotate(-90)" text-anchor="middle" dy=".35em" class="cm-g">ĐƯỜNG NGUYỄN VĂN CỪ</text>
+  <rect x="14" y="110" width="206" height="220" rx="12" fill="#dff0d2" stroke="#14305f" stroke-width="2.5"/>
+  <text x="26" y="136" class="cm-t" font-size="15">Trường ĐH KHTN</text>
+  <text x="26" y="152" class="cm-s">227 Nguyễn Văn Cừ</text>
+  ${bld(120, 22, 100, 42, "Nowzone", { fs: 13 })}
+  ${bld(14, 350, 130, 70, "ĐH Sư phạm", { fs: 13 })}
+  <rect x="108" y="326" width="30" height="28" fill="#ffe9a3" stroke="#14305f" stroke-width="2"/>
+  <text x="144" y="343" class="cm-s">Lối thông</text>
+  ${bld(150, 214, 62, 60, "TOÀ I", { fs: 15, fill: i >= 2 ? "#ffd666" : "#ffe9a3" })}`;
+  if (i >= 2) {
+    s += nz
+      ? `<path d="M240,62 L240,222" class="route" fill="none" stroke="${rt}" stroke-width="5" stroke-linecap="round"/>`
+      : `<path d="M172,376 L122,350 L122,296 L240,296 L240,266" class="route" fill="none" stroke="${rt}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  s += nz ? pin(240, 43) : pin(172, 394);
+  if (i >= 2) {
+    s += `<circle cx="240" cy="244" r="24" class="ring" fill="none" stroke="${rt}" stroke-width="3"/>
+    <clipPath id="av2"><circle cx="240" cy="244" r="19"/></clipPath>
+    <circle cx="240" cy="244" r="21" fill="#fff" stroke="${rt}" stroke-width="3"/>
+    <image href="${BASE}assets/avatar.jpg?v=15" x="221" y="225" width="38" height="38" clip-path="url(#av2)" preserveAspectRatio="xMidYMid slice"/>
+    <rect x="188" y="180" width="104" height="22" rx="11" fill="${rt}"/>
+    <text x="240" y="195" text-anchor="middle" class="cm-l">📍 Lộc ở đây!</text>`;
+  }
+  return s + `</svg>`;
 }
 
 /* ---------- Sơ đồ trong trường (SVG, không theo tỉ lệ) ---------- */
@@ -251,7 +283,7 @@ function campusSVG(i, fromWest) {
     <circle cx="98" cy="383" r="19" class="ring" fill="none" stroke="#1f5ba8" stroke-width="3"/>
     <clipPath id="av"><circle cx="98" cy="383" r="16"/></clipPath>
     <circle cx="98" cy="383" r="18" fill="#fff" stroke="#1f5ba8" stroke-width="3"/>
-    <image href="assets/avatar.jpg?v=13" x="82" y="367" width="32" height="32" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>
+    <image href="${BASE}assets/avatar.jpg?v=15" x="82" y="367" width="32" height="32" clip-path="url(#av)" preserveAspectRatio="xMidYMid slice"/>
     <rect x="124" y="354" width="80" height="20" rx="10" fill="#1f5ba8"/>
     <text x="164" y="368" text-anchor="middle" class="cm-l">📍 Lộc ở đây!</text>`;
   }
@@ -263,7 +295,7 @@ function updateStepText() {
   $("#stepNo").textContent = state.step + 1;
   $("#stepTitle").textContent = s.t;
   $("#stepText").textContent = s.x;
-  $("#stepMeta").textContent = state.step === 2 && state.routeMeta ? state.routeMeta : s.m;
+  $("#stepMeta").textContent = s.m;
   $$("#dots i").forEach((d, k) => d.classList.toggle("on", k <= state.step));
   $("#prevBtn").disabled = state.step === 0;
   const last = state.step === S.length - 1;
@@ -283,25 +315,43 @@ function go(step) {
   renderMap();
 }
 
+function goOffline() { if (!state.offline) { state.offline = true; renderMap(); } }
+function tryOnline() {
+  if (!map || !state.offline) return;
+  state.offline = false; net.ok = net.err = 0;
+  tiles.redraw(); renderMap();
+}
+
 function initMap() {
   $("#dots").innerHTML = "<i></i><i></i><i></i><i></i><i></i>";
   updateLinks();
   updateStepText();
-  if (typeof L === "undefined") { $("#mapFallback").hidden = false; return; }
-  map = L.map("leaflet", { zoomControl: false, attributionControl: true, scrollWheelZoom: false, dragging: true, touchZoom: true, tap: true })
-    .setView([CFG.meet.lat, CFG.meet.lng], 17);
-  L.control.zoom({ position: "bottomright" }).addTo(map);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-  }).addTo(map);
+  if (typeof L !== "undefined") {
+    map = L.map("leaflet", { zoomControl: false, attributionControl: true, scrollWheelZoom: false, dragging: true, touchZoom: true, tap: true })
+      .setView([CFG.meet.lat, CFG.meet.lng], 17);
+    L.control.zoom({ position: "bottomright" }).addTo(map);
+    tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+    // Ô bản đồ không tải được (mất mạng, sóng yếu, bị chặn) thì chuyển sang sơ đồ SVG.
+    tiles.on("tileload", () => net.ok++);
+    tiles.on("tileerror", () => { net.err++; if (net.err >= 2 && net.err > net.ok) goOffline(); });
+  }
   renderMap();
 }
+addEventListener("offline", goOffline);
+addEventListener("online", tryOnline);
 
 $$(".seg-btn").forEach(b => b.addEventListener("click", () => {
   $$(".seg-btn").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-selected", on); });
-  state.park = b.dataset.park; state.routeMeta = ""; updateLinks(); go(0);
+  state.park = b.dataset.park; updateLinks(); go(0);
 }));
 $("#prevBtn").addEventListener("click", () => go(state.step - 1));
 $("#nextBtn").addEventListener("click", () => go(state.step === 4 ? 0 : state.step + 1));
 
 initMap();
+
+/* ===================== OFFLINE (service worker) ===================== */
+if ("serviceWorker" in navigator) {
+  addEventListener("load", () => navigator.serviceWorker.register(BASE + "sw.js").catch(() => {}));
+}

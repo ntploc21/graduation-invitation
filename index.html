@@ -12,11 +12,9 @@
 <meta property="og:url" content="https://graduation.ntploc21.xyz/">
 <meta property="og:image" content="https://graduation.ntploc21.xyz/assets/invitation.jpg?v=15">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Pacifico&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/style.css?v=19">
 </head>
 <body>
 <main class="page">
@@ -91,8 +89,8 @@
 
     <div class="mapwrap">
       <div id="leaflet" aria-label="Bản đồ đường đi"></div>
+      <div id="outdoor" hidden></div>
       <div id="campus" hidden></div>
-      <div class="map-fallback" id="mapFallback" hidden>Không tải được bản đồ. Bấm “Mở Google Maps” bên dưới nhé.</div>
     </div>
 
     <div class="stepper">
@@ -116,6 +114,7 @@
       <a class="btn btn-ghost" id="gmapBtn" target="_blank" rel="noopener" href="#">Mở Google Maps</a>
     </div>
     <p class="note">Tuyến đi bộ ngoài trường là gần đúng. Sơ đồ trong trường là hình minh hoạ, không theo tỉ lệ.</p>
+    <p class="note" id="offNote" hidden>Đang không có mạng hoặc bản đồ không tải được, nên đang hiện sơ đồ minh hoạ thay cho bản đồ thật.</p>
   </section>
 
   <!-- CONTACT -->
@@ -142,7 +141,7 @@
 
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="js/app.js?v=15"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/app.js?v=21"></script>
 </body>
 </html>
