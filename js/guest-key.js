@@ -1,7 +1,7 @@
 /* Kiểm tra tên khách có trong danh sách cho phép (chỉ trang /spitfire/ dùng).
    Danh sách chỉ lưu dạng băm (xem tools/build-spitfire-allow.mjs), không có tên thật trong repo.
    Đây chỉ là bộ lọc hiển thị, không phải bảo mật. */
-var GUEST_PRON = ["anh", "chi", "em", "ban", "co", "chu", "bac", "thay", "di", "cau"];
+var GUEST_PRON = ["anh", "chi", "em", "ban", "co", "chu", "bac", "thay", "di", "cau", "sep"];
 
 // "Nguyễn Văn A" -> "nguyen van a" (bỏ dấu, chữ thường, chỉ giữ a-z 0-9)
 function guestNorm(s) {

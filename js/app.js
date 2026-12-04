@@ -49,7 +49,7 @@ function toast(msg) {
 
 /* ===================== TÊN KHÁCH TỪ #HASH ===================== */
 // Link dạng  .../#anh-minh  hoặc  .../#Chị-Lan  (chỉ có tên, không có giờ)
-const PRONOUNS = ["anh", "chị", "em", "bạn", "cô", "chú", "bác", "thầy", "dì", "cậu"];
+const PRONOUNS = ["anh", "chị", "em", "bạn", "cô", "chú", "bác", "thầy", "dì", "cậu", "sếp"];
 function guestFromHash() {
   let h = location.hash.slice(1);
   try { h = decodeURIComponent(h); } catch (e) { /* giữ nguyên */ }
