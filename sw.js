@@ -1,7 +1,7 @@
 /* Service worker: cache trang để mở lại được khi không có mạng.
    Không cache ô bản đồ OpenStreetMap (chính sách OSM). Khi offline, app.js tự hiện sơ đồ SVG.
    Đổi CACHE khi sửa file trong CORE. */
-const CACHE = "loc-grad-v28";
+const CACHE = "loc-grad-v29";
 const CORE = [
   "./",
   "index.html",
@@ -18,6 +18,9 @@ const CORE = [
   "assets/invitation-spitfire.jpg?v=1",
   "assets/invitation.jpg?v=15",
   "assets/avatar.jpg?v=15",
+  "assets/favicon-48.png?v=1",
+  "assets/favicon-192.png?v=1",
+  "assets/apple-touch-icon.png?v=1",
   "vendor/leaflet/leaflet.js",
   "vendor/leaflet/leaflet.css",
   "fonts/fonts.css",
